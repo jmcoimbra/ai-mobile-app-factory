@@ -44,4 +44,5 @@ npm ci                 # install every workspace
 npm run lint           # eslint and prettier check
 npm run typecheck      # tsc in every workspace
 npm test               # unit and component tests
+npm run audit:dependencies # known vulnerabilities, high and critical
 ```

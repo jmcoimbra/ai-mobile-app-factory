@@ -1,0 +1,7 @@
+[
+  {
+    "id": "GHSA-qr28-fpjm-wq7f",
+    "reason": "decode-uri-component is fixed in 0.5.1, which is an ES module only. expo-router 57 brings query-string 7, which loads it with require and throws when 0.5.1 is forced. expo-router 58.1.0 no longer depends on query-string: upgrade Expo and remove this entry.",
+    "expires": "2027-01-15"
+  }
+]

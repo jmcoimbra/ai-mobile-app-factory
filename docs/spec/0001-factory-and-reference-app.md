@@ -198,6 +198,18 @@ Tests:
 Delivered with it: the feature spec in `specs/`, and a pull request opened
 by the factory.
 
+### Slice 9: dependency audit
+
+Tests:
+
+- `dependency audit fails on a high severity vulnerability`
+- `dependency audit passes a vulnerability with a valid exception`
+- `dependency audit fails when an exception has expired`
+
+Delivered with it: a required CI job `dependency-audit` on every pull
+request, and the high and critical vulnerabilities found when the job was
+added, each fixed or listed as an exception (ADR 0009).
+
 ## Out of scope for the first version
 
 - A real store submission. The lanes exist and run as a dry run. The first
