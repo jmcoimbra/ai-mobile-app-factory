@@ -30,6 +30,7 @@
           { "context": "lint", "integration_id": 15368 },
           { "context": "typecheck", "integration_id": 15368 },
           { "context": "unit", "integration_id": 15368 },
+          { "context": "dependency-audit", "integration_id": 15368 },
           { "context": "preview-android", "integration_id": 15368 },
           { "context": "e2e-android", "integration_id": 15368 },
           { "context": "preview-ios", "integration_id": 15368 }

@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:tooling && npm run test --workspaces --if-present",
+    "audit:dependencies": "node tooling/dependency-audit.mjs",
     "test:tooling": "node --test \"tooling/**/*.test.mjs\"",
     "test:report": "node tooling/test-report.mjs"
   },

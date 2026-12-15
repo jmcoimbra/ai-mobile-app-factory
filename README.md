@@ -156,7 +156,8 @@ approval GitHub asks for on release pull requests.
 
 ## Quality gates
 
-Every pull request runs lint, type checks, unit and component tests, Maestro
+Every pull request runs lint, type checks, unit and component tests, a
+dependency audit that fails on a high or critical vulnerability, Maestro
 flows on an Android emulator, and preview builds for both platforms. The iOS
 simulator flows run too, and report without blocking. A ruleset on `main`
 blocks the merge until the required checks pass, and allows squash merges
@@ -175,6 +176,7 @@ factory refuses a spec whose criteria carry no test name.
 | [0006](docs/adr/0006-distribution-paths.md)                               | The store path for each flavor                                                     |
 | [0007](docs/adr/0007-error-contract-problem-details.md)                   | RFC 9457 problem details is the error contract                                     |
 | [0008](docs/adr/0008-store-credentials-behind-a-protected-environment.md) | Store credentials live behind a protected GitHub environment                       |
+| [0009](docs/adr/0009-dependency-audit-npm-audit.md)                       | npm audit blocks high and critical vulnerabilities                                 |
 
 ## Not in this version
 
