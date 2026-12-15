@@ -8,11 +8,13 @@ The example freezes `v0.2.0`, releases `v0.2.1` with one fix, and moves `main`
 to `0.3.0`. Set these once and the commands below follow:
 
 ```bash
-REPO=<owner>/<repo>
+REPO=owner/repo        # yours
 FROZEN=v0.2.0          # the version the testers have
 LINE=0.2               # its major and minor
 NEXT_MAIN=0.3.0        # the next minor, for main
 FIXED=v0.2.1           # the version the fix will get
+TOPIC=checklist-crash  # names the branches of the fix
+TITLE="fix: keep the checklist open when a task is deleted"
 ```
 
 The frozen version must have been tagged after ADR 0010 landed. This prints
@@ -54,7 +56,8 @@ otherwise propose `0.2.1` as well. Merge any ready pull request into `main`
 with a `Release-As` footer in the squash commit body:
 
 ```bash
-gh pr merge <pull request> --repo "$REPO" --squash --body "Release-As: $NEXT_MAIN"
+READY=123              # the number of that pull request
+gh pr merge "$READY" --repo "$REPO" --squash --body "Release-As: $NEXT_MAIN"
 ```
 
 The release pull request on `main` then reads `release 0.3.0`.
@@ -63,10 +66,10 @@ The release pull request on `main` then reads `release 0.3.0`.
 
 ```bash
 git fetch origin
-git switch --no-track -c fix/<subject> "origin/release/$LINE"
+git switch --no-track -c "fix/$TOPIC" "origin/release/$LINE"
 # change, test, commit
-git push -u origin fix/<subject>
-gh pr create --repo "$REPO" --base "release/$LINE" --title "fix: <subject>"
+git push -u origin "fix/$TOPIC"
+gh pr create --repo "$REPO" --base "release/$LINE" --title "$TITLE"
 ```
 
 Bring the fix and nothing else. The pull request runs the same checks as one
@@ -100,11 +103,11 @@ git log --oneline "$FROZEN..$FIXED"
 The last command lists the fix and the release commit. Anything else means
 something came along that the testers should not get.
 
-When `main` already has a newer release, give it back the "Latest" badge that
+When `main` already has a newer release, here `v0.3.0`, give it back the "Latest" badge that
 GitHub moved to this one:
 
 ```bash
-gh release edit <newest version of main> --repo "$REPO" --latest
+gh release edit "v$NEXT_MAIN" --repo "$REPO" --latest
 ```
 
 ## 6. Build it
@@ -132,11 +135,11 @@ Cherry-pick the squash commit of the fix. Leave the release commit out: its
 changelog and version belong to the release branch.
 
 ```bash
-FIX=$(git log --format=%H --grep '^fix: <subject>' -1 "origin/release/$LINE")
-git switch --no-track -c port/<subject> origin/main
+FIX=$(git log --format=%H --fixed-strings --grep "$TITLE" -1 "origin/release/$LINE")
+git switch --no-track -c "port/$TOPIC" origin/main
 git cherry-pick -x "$FIX"
-git push -u origin port/<subject>
-gh pr create --repo "$REPO" --base main --title "fix: <subject>"
+git push -u origin "port/$TOPIC"
+gh pr create --repo "$REPO" --base main --title "$TITLE"
 ```
 
 The freeze is finished when that pull request is merged. Confirm that no fix
