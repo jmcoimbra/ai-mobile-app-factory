@@ -16,7 +16,7 @@ Three ways out were compared.
 
 |                                    | Carries only the fix                                | Review and checks on the fix          | Cost                                                                                           |
 | ---------------------------------- | --------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **A release branch per line**      | Yes                                                 | The same as `main`, through a ruleset | A second ruleset and a second release-please configuration                                     |
+| **A release branch per line**      | Yes                                                 | The same as `main`, through a ruleset | Two more rulesets and a second release-please configuration                                    |
 | **Merge the fix branch to `main`** | Yes, once a merge commit puts the tag inside `main` | Only when the merge reaches `main`    | `main` gives up squash-only merges, the tag is made by hand, and the build waits for the merge |
 | **Fix on `main` and release it**   | No                                                  | Already there                         | None, and the testers receive everything merged since                                          |
 
@@ -30,9 +30,15 @@ by pull request, and the patch versions of that line are released from it.
   `tooling/check-release-ref.sh` decides. The factory's `load_release` node
   asks the same before it shows anybody an approval.
 - **Release branches get the rules of `main`**: pull requests, squash merges
-  and the same required checks (`.github/rulesets/release.json`). Creating
-  the branch is the one thing the checks do not block, because its first
-  commit was checked on `main`.
+  and the same required checks (`.github/rulesets/release.json`).
+- **Only an administrator creates a release branch**
+  (`.github/rulesets/release-creation.json`). The checks do not run on a
+  creation, and the release build trusts the branch, so whoever creates it
+  answers for its first commit being the frozen tag. The rule has a file of
+  its own because a bypass covers every rule of its ruleset.
+- **The release workflow refuses to run from any ref but the tag it builds.**
+  The check that accepts the tag is read from the tag's own files, and a tag
+  must not be able to bring the check for another run.
 - **release-please runs on each release branch** and keeps a release pull
   request there. `release-please-config.release-branch.json` sets
   `always-bump-patch`, which its documentation describes as "useful for
@@ -57,7 +63,11 @@ by pull request, and the patch versions of that line are released from it.
   changelog of the patch version is on its branch and in its GitHub release.
 - The dependency audit (ADR 0009) runs on release branches too. An exception
   that expires there is renewed or fixed there.
-- Until the ruleset is applied in GitHub, a release branch takes direct
+- A release of an old line takes the "Latest" badge of the GitHub releases
+  page from a newer version. release-please has a `make-latest` setting that
+  the pinned action does not carry yet, so the runbook gives the badge back
+  by hand.
+- Until both rulesets are applied in GitHub, a release branch takes direct
   pushes. The `store-submission` reviewer is then the only control left
   between such a push and a store (ADR 0008).
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Create or update a ruleset from its file in .github/rulesets: main.json
-# guards main and is the default, release.json guards the release/X.Y branches.
+# guards main and is the default, release.json guards the release/X.Y branches
+# and release-creation.json leaves creating them to administrators.
 # Needs the GitHub CLI authenticated as a repository admin.
 #   usage: tooling/apply-ruleset.sh <owner>/<repo> [<ruleset file>]
 set -euo pipefail

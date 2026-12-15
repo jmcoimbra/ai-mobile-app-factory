@@ -2,7 +2,8 @@ name: Release
 
 # Builds one flavor from a release tag and, in a job that waits for a
 # reviewer in the store-submission environment, signs and uploads it.
-# Started by the factory's release run or by hand. docs/adr/0008 explains
+# Started by the factory's release run or by hand, always from the tag itself
+# (`gh workflow run release.yml --ref vX.Y.Z`). docs/adr/0008 explains
 # why build and upload are separate jobs.
 run-name: ${{ inputs.action }} ${{ inputs.tag }} ${{ inputs.store }} ${{ inputs.flavor }} ${{ inputs.track }}
 
@@ -59,6 +60,12 @@ jobs:
       build_number: ${{ steps.version.outputs.build_number }}
       app_id: ${{ steps.version.outputs.app_id }}
     steps:
+      # The check below runs from the tag's own files. Started from another
+      # ref, a tag could bring a check that passes it.
+      - name: The run was started from the tag it builds
+        env:
+          TAG: ${{ inputs.tag }}
+        run: test "$GITHUB_REF" = "refs/tags/$TAG"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}

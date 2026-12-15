@@ -101,16 +101,29 @@ test('release branches get the same rules as main', () => {
   assert.ok(readWorkflow('ci.yml').on.push.branches.includes('release/*'));
 });
 
+test('only an administrator can create a release branch', () => {
+  // The checks do not run on a creation, so whoever creates the branch decides
+  // what its first commit is, and the release build trusts the branch.
+  const { enforcement, conditions, rules, bypass_actors } = readJson(
+    '.github/rulesets/release-creation.json',
+  );
+  assert.equal(enforcement, 'active');
+  assert.deepEqual(conditions.ref_name, { include: ['refs/heads/release/*'], exclude: [] });
+  assert.deepEqual(rules, [{ type: 'creation' }]);
+  // 5 is the repository admin role.
+  assert.deepEqual(bypass_actors, [
+    { actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' },
+  ]);
+  // A bypass covers every rule of its ruleset, so the others carry none.
+  for (const file of ['main.json', 'release.json']) {
+    assert.equal(readJson(`.github/rulesets/${file}`).bypass_actors, undefined);
+  }
+});
+
 test('a release branch only bumps the patch version', () => {
   const main = readJson('release-please-config.json');
-  const {
-    versioning,
-    'make-latest': makeLatest,
-    ...shared
-  } = readJson('release-please-config.release-branch.json');
+  const { versioning, ...shared } = readJson('release-please-config.release-branch.json');
   assert.equal(versioning, 'always-bump-patch');
-  // A fix to an old line must not take the "latest" badge from a newer one.
-  assert.equal(makeLatest, false);
   // The rest is one configuration in two files: release-please has no way to
   // extend another one.
   assert.deepEqual(shared, main);

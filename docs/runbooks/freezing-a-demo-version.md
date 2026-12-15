@@ -36,6 +36,10 @@ git log --oneline "$FROZEN"..origin/main    # what they must not receive
 
 ## 2. Cut the release branch
 
+Only a repository administrator can create the branch, and what they push is
+trusted as it is. Push the commit of the tag, as written here, and nothing on
+top of it:
+
 ```bash
 git push origin "$FROZEN^{commit}:refs/heads/release/$LINE"
 ```
@@ -96,6 +100,13 @@ git log --oneline "$FROZEN..$FIXED"
 The last command lists the fix and the release commit. Anything else means
 something came along that the testers should not get.
 
+When `main` already has a newer release, give it back the "Latest" badge that
+GitHub moved to this one:
+
+```bash
+gh release edit <newest version of main> --repo "$REPO" --latest
+```
+
 ## 6. Build it
 
 ```bash
@@ -145,21 +156,21 @@ on `main` by the `cherry picked from commit` line that `-x` wrote.
 Read and run on 2026-12-15. Nothing was sent to a store, and no branch, tag or
 release was created on GitHub.
 
-| Step                        | How it was tested                                                                                                                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Before you start, 1, 2, 7   | Every `git` command run against a local bare repository standing in for origin, with `v0.2.0` frozen and later work on `main`. `v0.1.1` was refused, as it predates ADR 0010.             |
-| 3, the next minor on `main` | Simulated. release-please 17.12.1, reading that kind of repository in place of GitHub, proposed `0.2.1` for `main` without the footer and `0.3.0` with it.                                |
-| 4, the fix                  | The `git` commands run against the local repository.                                                                                                                                      |
-| 5, the release pull request | Simulated the same way: release-please proposed `0.2.1` on `release/0.2`, also with a `feat` commit on the branch. `check-release-ref.sh` and `git log` run against the local repository. |
-| 6, the build                | The factory run against the local repository, up to the submission approval, which was not answered.                                                                                      |
+| Step                        | How it was tested                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before you start, 1, 2, 7   | Every `git` command run against a local bare repository standing in for origin, with `v0.2.0` frozen and later work on `main`. `v0.1.1` was refused, as it predates ADR 0010.               |
+| 3, the next minor on `main` | Simulated. release-please 17.6.0, the version in the pinned action, reading that kind of repository in place of GitHub, proposed `0.2.1` for `main` without the footer and `0.3.0` with it. |
+| 4, the fix                  | The `git` commands run against the local repository.                                                                                                                                        |
+| 5, the release pull request | Simulated the same way: release-please proposed `0.2.1` on `release/0.2`, also with a `feat` commit on the branch. `check-release-ref.sh` and `git log` run against the local repository.   |
+| 6, the build                | The factory run against the local repository, up to the submission approval, which was not answered.                                                                                        |
 
 **Not tested, because each one changes GitHub:**
 
-- **The ruleset of the release branches, and cutting a branch under it.**
+- **The rulesets of the release branches, and cutting a branch under them.**
   `do_not_enforce_on_create` is documented to let a branch be created when a
   check would prevent it. GitHub's page does not say whether the pull request
   rule blocks a creation. If step 2 is refused, that is the rule to look at.
-- **The `gh pr create`, `gh pr merge` and `gh run list` commands.** Their flags
+- **The `gh` commands: `pr create`, `pr merge`, `run list`, `release edit`.** Their flags
   were read in the help of the GitHub CLI.
 - **release-please opening, updating and tagging on a release branch**, and the
   CI runs it starts there.
