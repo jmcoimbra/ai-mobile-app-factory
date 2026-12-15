@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -61,8 +68,17 @@ function exception(fields = {}) {
   return { id: HIGH, reason: 'no installable fix', expires: day(30), ...fields };
 }
 
+// Stands in for npm: records how it was called and prints the report. npm
+// exits 1 whenever it reports a vulnerability or fails.
+const NPM = `#!/bin/sh
+echo "$@" > call.txt
+env | grep -i '^npm_config_workspace' >> call.txt
+cat report.txt
+exit 1
+`;
+
 /** Run the real script in a folder of its own, with an npm that prints `output`. */
-function runAudit(output, exceptions = []) {
+function runAudit(output, exceptions = [], settings = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'dependency-audit-'));
   mkdirSync(join(dir, 'tooling'));
   mkdirSync(join(dir, 'bin'));
@@ -74,15 +90,22 @@ function runAudit(output, exceptions = []) {
     join(dir, 'report.txt'),
     typeof output === 'string' ? output : JSON.stringify(output),
   );
-  // npm exits 1 whenever it reports a vulnerability or fails.
-  writeFileSync(join(dir, 'bin', 'npm'), '#!/bin/sh\ncat report.txt\nexit 1\n');
+  writeFileSync(join(dir, 'bin', 'npm'), NPM);
   chmodSync(join(dir, 'bin', 'npm'), 0o755);
   const result = spawnSync(process.execPath, [script], {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}` },
+    env: {
+      ...process.env,
+      ...settings,
+      PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}`,
+    },
   });
-  return { status: result.status, output: result.stdout + result.stderr };
+  return {
+    status: result.status,
+    output: result.stdout + result.stderr,
+    npmCall: existsSync(join(dir, 'call.txt')) ? readFileSync(join(dir, 'call.txt'), 'utf8') : '',
+  };
 }
 
 test('dependency audit fails on a high severity vulnerability', () => {
@@ -141,6 +164,17 @@ test('dependency audit fails on a malformed exception', () => {
     const { status, output } = runAudit(cleanReport, exceptions);
     assert.equal(status, 1, `${JSON.stringify(exceptions)}: ${output}`);
   }
+});
+
+test('npm settings cannot narrow the dependency audit', () => {
+  const { npmCall } = runAudit(cleanReport, [], {
+    npm_config_workspace: 'factory',
+    NPM_CONFIG_WORKSPACES: 'false',
+  });
+  for (const flag of ['offline=false', 'include=dev', 'include=optional', 'include=peer']) {
+    assert.ok(npmCall.includes(`--${flag}`), `--${flag} is missing from: ${npmCall}`);
+  }
+  assert.doesNotMatch(npmCall, /npm_config_workspace/i);
 });
 
 test('dependency audit fails when npm gives no answer', () => {

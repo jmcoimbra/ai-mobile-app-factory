@@ -61,6 +61,11 @@ carry one more binary.
   and its dependencies, and npm audit does not read it. Queried against the
   OSV API on 2026-12-15, it had no high or critical advisory. Covering it
   takes a second tool, and is a decision of its own.
+- The factory's `await_ci` node sends every CI failure back to `implement`,
+  and the files that fix this one are protected paths. A new advisory during
+  a feature run therefore uses up the run's attempts before a person is
+  asked. Sending this failure straight to `escalate` would be a change to the
+  graph.
 - `tooling/` is a protected path, so the factory's agent cannot add an
   exception (spec 0001).
 
@@ -73,4 +78,3 @@ carry one more binary.
 - https://google.github.io/osv-scanner/github-action/
 - https://google.github.io/osv-scanner/installation/
 - https://github.com/google/osv-scanner/releases
-- https://github.com/advisories/GHSA-qr28-fpjm-wq7f
