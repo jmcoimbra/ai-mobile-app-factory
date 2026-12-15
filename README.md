@@ -152,7 +152,9 @@ distribution paths, citing the vendor page read for each claim, and
 [the runbook](docs/runbooks/first-store-submission.md) covers the first real
 submission. Every release after the first follows
 [the release runbook](docs/runbooks/cutting-a-release.md), including the CI
-approval GitHub asks for on release pull requests.
+approval GitHub asks for on release pull requests. Fixing a version testers
+already have, without what was merged after it, follows
+[the freeze runbook](docs/runbooks/freezing-a-demo-version.md).
 
 ## Quality gates
 
@@ -177,6 +179,7 @@ factory refuses a spec whose criteria carry no test name.
 | [0007](docs/adr/0007-error-contract-problem-details.md)                   | RFC 9457 problem details is the error contract                                     |
 | [0008](docs/adr/0008-store-credentials-behind-a-protected-environment.md) | Store credentials live behind a protected GitHub environment                       |
 | [0009](docs/adr/0009-dependency-audit-npm-audit.md)                       | npm audit blocks high and critical vulnerabilities                                 |
+| [0010](docs/adr/0010-release-branches-for-frozen-versions.md)             | A frozen version is fixed on a release branch                                      |
 
 ## Not in this version
 

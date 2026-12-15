@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Create or update the ruleset that guards main, from .github/rulesets/main.json.
+# Create or update a ruleset from its file in .github/rulesets: main.json
+# guards main and is the default, release.json guards the release/X.Y branches.
 # Needs the GitHub CLI authenticated as a repository admin.
-#   usage: tooling/apply-ruleset.sh <owner>/<repo>
+#   usage: tooling/apply-ruleset.sh <owner>/<repo> [<ruleset file>]
 set -euo pipefail
 
-repo="${1:?usage: tooling/apply-ruleset.sh <owner>/<repo>}"
-file=".github/rulesets/main.json"
+repo="${1:?usage: tooling/apply-ruleset.sh <owner>/<repo> [<ruleset file>]}"
+file="${2:-.github/rulesets/main.json}"
 name=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['name'])" "$file")
 id=$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$name\") | .id")
 

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, vMAJOR.MINOR.PATCH, already on main
+        description: Release tag, vMAJOR.MINOR.PATCH, already on main or on its release branch
         required: true
         type: string
       store:
@@ -63,12 +63,10 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
-      - name: The tag is on main
+      - name: The tag is on main or on its release branch
         env:
           TAG: ${{ inputs.tag }}
-        run: |
-          git fetch --quiet origin main
-          git merge-base --is-ancestor "refs/tags/$TAG" origin/main
+        run: tooling/check-release-ref.sh "$TAG"
       - uses: ./.github/actions/setup-workspace
       - name: The tag is a release tag and resolves to a version
         id: version

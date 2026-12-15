@@ -65,6 +65,7 @@ describe('sandbox', () => {
       '.env',
       'apps/reference/.env.local',
       'release-please-config.json',
+      'release-please-config.release-branch.json',
       '.claude/settings.json',
       'apps/reference/.claude/settings.local.json',
       'CLAUDE.local.md',

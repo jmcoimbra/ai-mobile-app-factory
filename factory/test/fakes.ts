@@ -92,7 +92,7 @@ export function fakeDeps(options: FakeOptions = {}): { deps: FactoryDeps; calls:
       const checks = options.checks ?? PASSING_CHECKS;
       return typeof checks === 'function' ? checks(attempt) : checks;
     },
-    async tagOnDefaultBranch() {
+    async tagOnReleasableBranch() {
       return options.tagOnMain ?? true;
     },
     async openPullRequest(): Promise<PullRequest> {

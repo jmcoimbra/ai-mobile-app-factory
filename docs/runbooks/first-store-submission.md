@@ -64,6 +64,7 @@ printf '{"default_workflow_permissions":"read","can_approve_pull_request_reviews
 
 ```bash
 tooling/apply-ruleset.sh <owner>/<repo>
+tooling/apply-ruleset.sh <owner>/<repo> .github/rulesets/release.json
 ```
 
 Then merge the release pull request that release-please keeps open, after

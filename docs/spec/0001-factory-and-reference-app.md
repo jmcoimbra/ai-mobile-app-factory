@@ -210,6 +210,19 @@ Delivered with it: a required CI job `dependency-audit` on every pull
 request, and the high and critical vulnerabilities found when the job was
 added, each fixed or listed as an exception (ADR 0009).
 
+### Slice 10: frozen versions
+
+Tests:
+
+- `a release tag on main or on its own release branch is accepted`
+- `a release tag on any other branch is rejected`
+- `release branches get the same rules as main`
+- `a release branch only bumps the patch version`
+
+Delivered with it: a runbook for fixing a version testers already have, with
+the steps that could not be tested named in it, and a ruleset file for the
+release branches (ADR 0010).
+
 ## Out of scope for the first version
 
 - A real store submission. The lanes exist and run as a dry run. The first
@@ -237,8 +250,9 @@ added, each fixed or listed as an exception (ADR 0009).
   protected paths that only a person changes; it installs no npm dependency
   and evaluates no app config. The jobs that do (install, prebuild, compile)
   hold no store credential.
-- A release builds only from a tag on `main`, and `main` only takes
-  reviewed pull requests with green checks.
+- A release builds only from a tag on `main` or on the `release/X.Y` branch
+  of its own line (ADR 0010). Both only take reviewed pull requests with
+  green checks.
 - Telemetry events carry no personal data. The port drops every attribute
   outside an allowlist. Server-provided text and exception messages are not
   sent by default; when enabled they pass a redactor, which is a second

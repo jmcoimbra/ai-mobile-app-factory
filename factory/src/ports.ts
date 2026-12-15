@@ -82,8 +82,8 @@ export interface FactoryDeps {
   diff(workspace: Workspace): Promise<Diff>;
   runChecks(workspace: Workspace, scripts: readonly AllowedScript[]): Promise<CheckResult>;
 
-  /** Whether the tag exists and is reachable from the default branch. */
-  tagOnDefaultBranch(tag: string): Promise<boolean>;
+  /** Whether the tag exists on the default branch or on its own release branch. */
+  tagOnReleasableBranch(tag: string): Promise<boolean>;
 
   openPullRequest(input: { spec: FeatureSpec; workspace: Workspace }): Promise<PullRequest>;
   /** Pushes the workspace's new commits to the branch of an open pull request. */

@@ -51,7 +51,7 @@ export function createDeps(options: DepsOptions): FactoryDeps {
         `fix: address checks for ${spec.title.toLowerCase()}`,
       );
     },
-    tagOnDefaultBranch: workspaces.tagOnDefaultBranch,
+    tagOnReleasableBranch: workspaces.tagOnReleasableBranch,
     awaitChecks: github.awaitChecks,
     isMerged: github.isMerged,
     findReleaseRun: github.findReleaseRun,

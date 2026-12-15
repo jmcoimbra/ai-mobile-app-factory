@@ -3,9 +3,11 @@ name: Release pull request
 # Keeps one release pull request open with the next version and the
 # changelog built from Conventional Commits. Merging it creates the tag
 # vX.Y.Z, and the tag is what a release build starts from (ADR 0004).
+# A release/X.Y branch gets a release pull request of its own, which only
+# bumps the patch version (ADR 0010).
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/*']
 
 permissions:
   contents: read
@@ -24,7 +26,8 @@ jobs:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
         with:
-          config-file: release-please-config.json
+          target-branch: ${{ github.ref_name }}
+          config-file: ${{ github.ref_name == 'main' && 'release-please-config.json' || 'release-please-config.release-branch.json' }}
           manifest-file: .release-please-manifest.json
       # A pull request opened with the workflow token does not start
       # workflows, so the required checks would never report on it.

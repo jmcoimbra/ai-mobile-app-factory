@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-10-02
+- Extended by: [ADR 0010](0010-release-branches-for-frozen-versions.md), for
+  patch releases of a frozen version
 
 ## Context
 

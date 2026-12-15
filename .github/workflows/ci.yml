@@ -1,12 +1,12 @@
 name: CI
 
 # Every pull request, whatever its base branch, so stacked pull requests are
-# checked too. The ruleset in .github/rulesets/main.json requires every job
-# here that does not set continue-on-error.
+# checked too. The rulesets in .github/rulesets require every job here that
+# does not set continue-on-error.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'release/*']
   # Started by the release-please workflow for the release pull request.
   workflow_dispatch:
 

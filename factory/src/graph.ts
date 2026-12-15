@@ -225,9 +225,12 @@ export function buildFactoryGraph(
     const { tag } = state.request;
     try {
       const version = deriveVersion(tag);
-      // A release builds only from a tag on the default branch (spec 0001).
-      if (!(await deps.tagOnDefaultBranch(tag))) {
-        throw new Error(`tag ${tag} is not on the default branch, or does not exist`);
+      // A release builds only from a tag on a branch that takes nothing but
+      // reviewed pull requests (spec 0001, ADR 0010).
+      if (!(await deps.tagOnReleasableBranch(tag))) {
+        throw new Error(
+          `tag ${tag} is not on the default branch or its release branch, or does not exist`,
+        );
       }
       // Frozen here, before anyone is asked: an approval node restarts from
       // its first line on resume, so it must read the flag from state.
