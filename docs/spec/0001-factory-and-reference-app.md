@@ -223,6 +223,17 @@ Delivered with it: a runbook for fixing a version testers already have, with
 the steps that could not be tested named in it, and a ruleset file for the
 release branches (ADR 0010).
 
+### Slice 11: Expo SDK 58
+
+Tests:
+
+- `the app uses the package versions its Expo SDK expects`
+- `the lockfile installs one copy of react and react native`
+
+Delivered with it: `apps/reference` on Expo SDK 58, with the Maestro flows
+passing on both platforms, and the toolchain versions the SDK asks for in the
+README.
+
 ## Out of scope for the first version
 
 - A real store submission. The lanes exist and run as a dry run. The first

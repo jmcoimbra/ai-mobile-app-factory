@@ -9,7 +9,7 @@
     "factory"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=24.3"
   },
   "scripts": {
     "lint": "eslint . && prettier --check .",
@@ -21,8 +21,8 @@
     "test:report": "node tooling/test-report.mjs"
   },
   "overrides": {
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "prettier": "^3.9.9",

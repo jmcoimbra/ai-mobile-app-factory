@@ -32,7 +32,7 @@ test('theme follows the system color scheme', async () => {
   expect(screen.getByText(`light:${themes.light.colors.surface}`)).toBeOnTheScreen();
 
   // No preference reported by the system falls back to light.
-  useColorScheme.mockReturnValue('unspecified');
+  useColorScheme.mockReturnValue(null);
   await view.rerender(
     <ThemeProvider>
       <Probe />
