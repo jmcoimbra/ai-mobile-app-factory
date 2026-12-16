@@ -231,6 +231,18 @@ describe('sentry scrubbing', () => {
     assert.deepEqual(scrubbed.breadcrumbs, [{ category: 'usage', message: 'screen.view' }]);
     assert.deepEqual(scrubbed.exception, { values: [{ type: 'TypeError', value: 'TypeError' }] });
   });
+
+  test('drops the contexts the SDK adds outside the allowlist', () => {
+    const scrubbed = scrubSentryEvent({
+      contexts: {
+        os: { name: 'iOS', version: '27.0' },
+        expo_constants: { session_id: 'b7c1', app_name: 'Factory' },
+        added_by_a_later_sdk: { anything: true },
+      },
+    });
+
+    assert.deepEqual(scrubbed.contexts, { os: { name: 'iOS', version: '27.0' } });
+  });
 });
 
 describe('otlp', () => {

@@ -21,6 +21,14 @@ export interface SentrySdk {
 }
 
 /**
+ * On by default since version 8 of the SDK. They put the Expo session id and
+ * the native module calls on events, and neither is on the telemetry
+ * allowlist. Native crashes do not pass `beforeSend`, so the integrations
+ * are left out instead of scrubbed.
+ */
+const EXCLUDED_INTEGRATIONS = ['ExpoConstants', 'TurboModuleContext'];
+
+/**
  * Build the app's telemetry. With no DSN and no endpoint nothing is
  * initialised and nothing is sent.
  */
@@ -41,6 +49,8 @@ export function createAppTelemetry(config: AppTelemetryConfig, loadSentry: () =>
       // text and URLs. Only the ones the telemetry port adds are kept.
       beforeBreadcrumb: (breadcrumb: { category?: string }) =>
         breadcrumb.category === 'usage' ? breadcrumb : null,
+      integrations: (defaults: { name: string }[]) =>
+        defaults.filter(({ name }) => !EXCLUDED_INTEGRATIONS.includes(name)),
       // Traces and usage events go through OTLP, not through this SDK.
       tracesSampleRate: 0,
     });

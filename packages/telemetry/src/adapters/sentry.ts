@@ -63,11 +63,19 @@ export function createSentryAdapter(sentry: SentryLike): TelemetryAdapter {
 }
 
 /**
+ * The contexts an SDK event may keep. The SDK adds more with every major
+ * version (version 8 sends the Expo session id), so the rest is dropped by
+ * default. Add a key here on purpose, never in passing.
+ */
+const ALLOWED_CONTEXTS: readonly string[] = ['device', 'os', 'react_native_context', 'trace'];
+
+/**
  * A `beforeSend` hook for the Sentry SDK. Events this package builds are
  * already clean; this covers the ones the SDK captures by itself, such as
  * unhandled promise rejections. It removes the user, the request, extra
- * context and breadcrumbs the SDK collected automatically, and replaces
- * exception messages with the exception type.
+ * data, every context outside the list above and breadcrumbs the SDK
+ * collected automatically, and replaces exception messages with the
+ * exception type.
  */
 export function scrubSentryEvent<T extends Record<string, unknown>>(event: T): T {
   const scrubbed: Record<string, unknown> = { ...event };
@@ -76,6 +84,12 @@ export function scrubSentryEvent<T extends Record<string, unknown>>(event: T): T
   delete scrubbed.extra;
   delete scrubbed.message;
   delete scrubbed.server_name;
+
+  if (scrubbed.contexts && typeof scrubbed.contexts === 'object') {
+    scrubbed.contexts = Object.fromEntries(
+      Object.entries(scrubbed.contexts).filter(([key]) => ALLOWED_CONTEXTS.includes(key)),
+    );
+  }
 
   const breadcrumbs = scrubbed.breadcrumbs;
   if (Array.isArray(breadcrumbs)) {

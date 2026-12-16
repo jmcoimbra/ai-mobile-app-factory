@@ -64,6 +64,19 @@ files that `prebuild --clean` would discard.
 - The Sentry build plugin, which uploads source maps, is added only when a
   Sentry organization and project are configured. A build with no account
   has no upload step.
+- On Android the same plugin uploads the R8 mapping. Expo SDK 58 obfuscates
+  release builds, and without the mapping a crash in Java or Kotlin code
+  arrives with meaningless names. The option is marked experimental by
+  Sentry.
+- Version 3 of the Sentry CLI, which version 8 of the SDK brings, officially
+  supports self-hosted Sentry from 25.11.1 on. An upload to an older server
+  or to GlitchTip was not tested with it.
+- Events the JavaScript side sends keep only the contexts on a list
+  (`packages/telemetry/src/adapters/sentry.ts`). The two integrations that
+  put the Expo session id and native module calls on events, on by default
+  in version 8 of the SDK, are left out.
+- The release workflow passes no telemetry setting. An adopter who adds a DSN
+  to its build jobs adds the Sentry organization, project and token with it.
 - Crashes in native code are captured by the native SDKs and do not pass
   the JavaScript scrubber. They carry a stack trace and device context
   (model, OS version). `sendDefaultPii` stays off for them as well.
@@ -86,3 +99,9 @@ files that `prebuild --clean` would discard.
 - https://embrace.io/docs/react-native/
 - https://raw.githubusercontent.com/embrace-io/embrace-react-native-sdk/main/packages/core/README.md
 - https://docs.expo.dev/monitoring/services/
+
+Read on 2026-12-15, for the upgrade to version 8 of the Sentry SDK:
+
+- https://github.com/getsentry/sentry-react-native/releases/tag/8.0.0
+- https://github.com/getsentry/sentry-cli/releases/tag/3.0.0
+- https://expo.dev/changelog/sdk-58

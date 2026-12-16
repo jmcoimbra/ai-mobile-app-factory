@@ -84,8 +84,12 @@ same policy.
 
 ## Quick start
 
-Requirements: Node 24 and npm. Device builds need Xcode 26 or Android Studio
-with JDK 17, and the end-to-end flows need the Maestro CLI.
+Requirements: Node 24.3 or newer and npm. Device builds need Xcode 26.4 or
+newer, or Android Studio with JDK 17 and the Android 17 SDK (API level 37).
+The end-to-end flows need the Maestro CLI. These are the versions
+[Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) and its
+[environment setup](https://docs.expo.dev/get-started/set-up-your-environment/)
+ask for, read on 2026-12-15.
 
 ```bash
 npm ci
