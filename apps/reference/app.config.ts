@@ -8,6 +8,10 @@ import { resolveFlavor } from './config/flavors.ts';
  * build. It is added only when a project is configured, so a build with no
  * Sentry account has no upload step to fail. Crash capture itself needs no
  * plugin: the native SDK is autolinked.
+ *
+ * Expo SDK 58 obfuscates Android release builds with R8. Sentry's Gradle
+ * plugin uploads the mapping that turns those crash reports back into real
+ * names, and is limited to that: no native symbols and no sources.
  */
 function sentryPlugin(): NonNullable<ExpoConfig['plugins']> {
   const organization = process.env.SENTRY_ORG;
@@ -15,7 +19,20 @@ function sentryPlugin(): NonNullable<ExpoConfig['plugins']> {
   const url = process.env.SENTRY_URL;
   if (!organization || !project) return [];
   return [
-    ['@sentry/react-native/expo', { organization, project, url: url ?? 'https://sentry.io/' }],
+    [
+      '@sentry/react-native/expo',
+      {
+        organization,
+        project,
+        url: url ?? 'https://sentry.io/',
+        experimental_android: {
+          enableAndroidGradlePlugin: true,
+          uploadNativeSymbols: false,
+          autoUploadNativeSymbols: false,
+          includeNativeSources: false,
+        },
+      },
+    ],
   ];
 }
 

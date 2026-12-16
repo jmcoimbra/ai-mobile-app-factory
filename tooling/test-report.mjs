@@ -77,6 +77,7 @@ async function runJest(workspace) {
       failed.push(`${file.name}: ${file.message?.split('\n')[0] ?? 'suite failed to run'}`);
     }
   }
+  if (passed.length + failed.length === 0) failed.push(`jest ran no test in ${workspace}`);
   return { passed, failed };
 }
 

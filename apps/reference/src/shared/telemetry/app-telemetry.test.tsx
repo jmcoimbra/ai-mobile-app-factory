@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
 import { createMemoryAdapter, createTelemetry } from '@maf/telemetry';
 import { AppError } from '@maf/error-contract';
 import { screen } from '@testing-library/react-native';
@@ -32,13 +35,30 @@ test('app telemetry starts the crash SDK with personal data off', () => {
   expect(telemetry.adapterNames).toEqual(['sentry']);
   const options = sentry.init.mock.calls[0]?.[0] as {
     sendDefaultPii: boolean;
+    integrations: (defaults: { name: string }[]) => { name: string }[];
     beforeSend: (event: Record<string, unknown>) => Record<string, unknown>;
     beforeBreadcrumb: (breadcrumb: { category?: string }) => unknown;
   };
   expect(options.sendDefaultPii).toBe(false);
+  const sdkDefaults = ['ExpoConstants', 'TurboModuleContext', 'Breadcrumbs'];
+  expect(options.integrations(sdkDefaults.map((name) => ({ name })))).toEqual([
+    { name: 'Breadcrumbs' },
+  ]);
   expect(options.beforeSend({ user: { email: 'a@example.com' }, message: 'secret' })).toEqual({});
   expect(options.beforeBreadcrumb({ category: 'console' })).toBeNull();
   expect(options.beforeBreadcrumb({ category: 'usage' })).toEqual({ category: 'usage' });
+});
+
+test('the excluded crash SDK integrations keep the names the SDK gives them', () => {
+  // A rename in the SDK would turn them back on without an error.
+  const sdk = join(dirname(require.resolve('@sentry/react-native/package.json')), 'dist/js');
+  for (const [file, name] of [
+    ['expoconstants.js', 'ExpoConstants'],
+    ['turboModuleContext.js', 'TurboModuleContext'],
+  ] as const) {
+    const source = readFileSync(join(sdk, 'integrations', file), 'utf8');
+    expect(source).toContain(`INTEGRATION_NAME = '${name}'`);
+  }
 });
 
 test('an error caught by the boundary reaches telemetry without its detail', async () => {

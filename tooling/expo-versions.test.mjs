@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
@@ -37,4 +38,14 @@ test('the lockfile installs one copy of react and react native', () => {
   for (const { path, version } of copiesOf('react-dom')) {
     assert.equal(version, react.version, path);
   }
+});
+
+test('a run that finds no app test fails', () => {
+  // The preset of jest-expo 58 makes Jest exit with 0 when it finds none.
+  const run = spawnSync('npx', ['jest', 'no-test-file-has-this-name'], {
+    cwd: 'apps/reference',
+    encoding: 'utf8',
+  });
+  assert.match(run.stdout + run.stderr, /No tests found/);
+  assert.equal(run.status, 1);
 });

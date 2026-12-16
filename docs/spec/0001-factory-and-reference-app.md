@@ -229,6 +229,9 @@ Tests:
 
 - `the app uses the package versions its Expo SDK expects`
 - `the lockfile installs one copy of react and react native`
+- `a run that finds no app test fails`
+- `drops the contexts the SDK adds outside the allowlist`
+- `the excluded crash SDK integrations keep the names the SDK gives them`
 
 Delivered with it: `apps/reference` on Expo SDK 58, with the Maestro flows
 passing on both platforms, and the toolchain versions the SDK asks for in the
