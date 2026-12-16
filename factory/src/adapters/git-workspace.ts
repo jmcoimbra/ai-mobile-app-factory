@@ -3,6 +3,8 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 
+import { deriveVersion } from '@maf/app-version';
+
 import { childEnvironment, isProtectedPath, scratchHome } from '../policy.ts';
 import type { Diff, Workspace } from '../ports.ts';
 import type { FeatureSpec } from '../spec.ts';
@@ -54,22 +56,30 @@ export function createGitWorkspaces(repoRoot: string, baseBranch = 'main') {
       return { path, branch };
     },
 
-    /** Whether the tag exists and sits on the default branch. */
-    async tagOnDefaultBranch(tag: string): Promise<boolean> {
+    /**
+     * Whether the tag exists and sits on the default branch or on the release
+     * branch of its own line (docs/adr/0010). tooling/check-release-ref.sh
+     * asks the same in the release workflow. Anything that cannot be read is
+     * a no.
+     */
+    async tagOnReleasableBranch(tag: string): Promise<boolean> {
+      const [major, minor] = deriveVersion(tag).version.split('.');
       try {
-        await git(
-          root,
-          'fetch',
-          '--quiet',
-          'origin',
-          baseBranch,
-          `refs/tags/${tag}:refs/tags/${tag}`,
-        );
-        await git(root, 'merge-base', '--is-ancestor', `refs/tags/${tag}`, `origin/${baseBranch}`);
-        return true;
+        await git(root, 'fetch', '--quiet', 'origin', `refs/tags/${tag}:refs/tags/${tag}`);
       } catch {
         return false;
       }
+      for (const branch of [baseBranch, `release/${major}.${minor}`]) {
+        const remote = `refs/remotes/origin/${branch}`;
+        try {
+          await git(root, 'fetch', '--quiet', 'origin', `+refs/heads/${branch}:${remote}`);
+          await git(root, 'merge-base', '--is-ancestor', `refs/tags/${tag}`, remote);
+          return true;
+        } catch {
+          // Not on this branch, or the branch does not exist.
+        }
+      }
+      return false;
     },
 
     /** Everything that differs from the base, tracked or not. The scratch HOME stays out. */

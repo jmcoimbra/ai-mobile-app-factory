@@ -30,7 +30,7 @@ const PROTECTED_PATTERNS: readonly RegExp[] = [
   /(^|\/)eslint\.config\.[cm]?[jt]s$/,
   /(^|\/)plugins\//,
   /(^|\/)config\/flavors\.ts$/,
-  /^release-please-config\.json$/,
+  /^release-please-config(\.[\w-]+)?\.json$/,
   /^\.release-please-manifest\.json$/,
   /(^|\/)\.env(\..*)?$/,
   /(^|\/)\.npmrc$/,

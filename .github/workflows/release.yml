@@ -2,7 +2,8 @@ name: Release
 
 # Builds one flavor from a release tag and, in a job that waits for a
 # reviewer in the store-submission environment, signs and uploads it.
-# Started by the factory's release run or by hand. docs/adr/0008 explains
+# Started by the factory's release run or by hand, always from the tag itself
+# (`gh workflow run release.yml --ref vX.Y.Z`). docs/adr/0008 explains
 # why build and upload are separate jobs.
 run-name: ${{ inputs.action }} ${{ inputs.tag }} ${{ inputs.store }} ${{ inputs.flavor }} ${{ inputs.track }}
 
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, vMAJOR.MINOR.PATCH, already on main
+        description: Release tag, vMAJOR.MINOR.PATCH, already on main or on its release branch
         required: true
         type: string
       store:
@@ -59,16 +60,20 @@ jobs:
       build_number: ${{ steps.version.outputs.build_number }}
       app_id: ${{ steps.version.outputs.app_id }}
     steps:
+      # The check below runs from the tag's own files. Started from another
+      # ref, a tag could bring a check that passes it.
+      - name: The run was started from the tag it builds
+        env:
+          TAG: ${{ inputs.tag }}
+        run: test "$GITHUB_REF" = "refs/tags/$TAG"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
-      - name: The tag is on main
+      - name: The tag is on main or on its release branch
         env:
           TAG: ${{ inputs.tag }}
-        run: |
-          git fetch --quiet origin main
-          git merge-base --is-ancestor "refs/tags/$TAG" origin/main
+        run: tooling/check-release-ref.sh "$TAG"
       - uses: ./.github/actions/setup-workspace
       - name: The tag is a release tag and resolves to a version
         id: version

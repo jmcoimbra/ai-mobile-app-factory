@@ -15,3 +15,4 @@ read from and the date of the read.
 | [0007](0007-error-contract-problem-details.md)                   | RFC 9457 problem details is the error contract                            |
 | [0008](0008-store-credentials-behind-a-protected-environment.md) | Store credentials live behind a protected GitHub environment              |
 | [0009](0009-dependency-audit-npm-audit.md)                       | npm audit blocks high and critical vulnerabilities                        |
+| [0010](0010-release-branches-for-frozen-versions.md)             | A frozen version is fixed on a release branch                             |

@@ -65,8 +65,11 @@ test('release workflow builds from a release tag only', () => {
   const validate = workflow.jobs.validate;
   assert.ok(validate, 'a validate job exists');
   const steps = validate.steps.map((step) => `${step.name ?? ''}\n${step.run ?? ''}`).join('\n');
-  assert.match(steps, /merge-base --is-ancestor "refs\/tags\/\$TAG" origin\/main/);
+  // tooling/release-branch.test.mjs proves what the script accepts.
+  assert.match(steps, /^tooling\/check-release-ref\.sh "\$TAG"$/m);
   assert.match(steps, /test "\$version" != "0\.0\.0"/);
+  // Before the checkout: the files of the tag decide nothing until then.
+  assert.equal(validate.steps[0].run, 'test "$GITHUB_REF" = "refs/tags/$TAG"');
   for (const [id, job] of jobs) {
     if (id === 'validate') continue;
     const needs = Array.isArray(job.needs) ? job.needs : [job.needs];
